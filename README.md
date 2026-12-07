@@ -1,5 +1,7 @@
 # DotNetDevMCP
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/csa7mdm/DotNetDevMCP/badge)](https://scorecard.dev/viewer/?uri=github.com/csa7mdm/DotNetDevMCP)
+
 <!-- mcp-name: io.github.csa7mdm/dotnetdevmcp -->
 
 An [MCP](https://modelcontextprotocol.io) server that gives AI coding agents real .NET tooling: Roslyn code intelligence, `dotnet build`/`test`, affected-test selection, and an orchestrator that runs those tools concurrently as a dependency graph.
@@ -227,3 +229,19 @@ Known gaps: `dotnet_test_affected` follows C# references only (no reflection, no
 ## Credits and license
 
 MIT. The code-intelligence module is a fork of [SharpTools](https://github.com/kooshi/SharpToolsMCP) by кɵɵѕнī, also MIT; see [LICENSE](https://github.com/csa7mdm/DotNetDevMCP/blob/main/LICENSE), [NOTICE](https://github.com/csa7mdm/DotNetDevMCP/blob/main/NOTICE) and [ADR-001](https://github.com/csa7mdm/DotNetDevMCP/blob/main/docs/architecture/adr/001-fork-sharptools.md) for why it was forked rather than referenced.
+
+---
+
+## Maqam & Mizan Open-Source Ecosystem
+
+Part of the zero-bloat, production-hardened AI infrastructure suite built by [Ahmed Mustafa (`csa7mdm`)](https://github.com/csa7mdm):
+
+| Project | Role | Measured Proof |
+|---|---|---|
+| [**a2a-gateway**](https://github.com/csa7mdm/a2a-gateway) | Rust A2A v1.0 + MCP 2.0 edge gateway | `973.6 RPS` in `13.5 MB` RAM · OpenSSF Scorecard |
+| [**langextract-core**](https://github.com/csa7mdm/langextract-core) | Zero-unsafe Rust/PyO3 drop-in for `google/langextract` | `153.8x` faster (`15.35s -> 99.8ms`) · `360 KB` |
+| [**maqam-proof**](https://github.com/csa7mdm/maqam-proof) | Zero-knowledge RFC 3161 / OTS / C2PA proof engine | `55,944 RPS` SQLite WAL · `92.4 KB` WASM |
+| [**mizan (`mizan-os`)**](https://github.com/csa7mdm/mizan) | Local-first 5-agent control plane & SQLite FTS5 MCP hub | `94%` prefix token cut · `1,142` npm/wk |
+| [**maqam-pulse**](https://github.com/csa7mdm/maqam-pulse) | Pure-Rust zero-dep Windows monitor + Cloudflare MCP hub | `565 KB` binary (`0` crates) |
+| [**DotNetDevMCP**](https://github.com/csa7mdm/DotNetDevMCP) | Roslyn compiler-level MCP server for .NET solutions | `1,564` NuGet downloads · `.NET 10` |
+| [**Safy**](https://claude.ai/directory/connectors/safy) | Official Claude Connector + RTL budgeting PWA | `#16 / 3,055` Finance MCPs on Serverdex |
