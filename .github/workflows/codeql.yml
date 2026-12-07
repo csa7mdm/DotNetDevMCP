@@ -9,6 +9,8 @@ on:
     - cron: '0 0 * * 1' # Run every Monday at midnight UTC
   workflow_dispatch:
 
+permissions: read-all
+
 jobs:
   analyze:
     name: Analyze Code
@@ -27,17 +29,17 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@v4
+      uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         languages: ${{ matrix.language }}
         queries: security-extended,security-and-quality
         build-mode: none # Skip autobuild for .NET 10 compatibility
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
       with:
         dotnet-version: '10.0.x'
 
@@ -48,7 +50,7 @@ jobs:
       run: dotnet build DotNetDevMCP.sln --configuration Release --no-restore
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v4
+      uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         category: "/language:${{ matrix.language }}"
         upload: failure-only
