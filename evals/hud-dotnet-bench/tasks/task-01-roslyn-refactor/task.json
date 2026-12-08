@@ -1,0 +1,23 @@
+{
+  "task_id": "task-01-roslyn-refactor",
+  "title": "Roslyn Breaking Symbol Rename and Multi-File Call Site Refactor",
+  "difficulty": "medium",
+  "domain": "dotnet-software-engineering",
+  "category": "roslyn-refactoring",
+  "timeout_seconds": 120,
+  "prompt": "Refactor ICustomerLedger.ComputeBalance across the entire Ledger.sln solution: rename the method to CalculateSettlementBalance and add a required DateOnly asOfDate parameter as the third parameter. Update the interface, all implementations (including explicit interface implementations), extension helpers, and all downstream callers in Ledger.Services and Ledger.Api so only entries with EntryDate <= asOfDate are summed. Ensure the entire solution builds cleanly with zero errors.",
+  "initial_state": {
+    "solution": "Ledger.sln",
+    "projects": [
+      "src/Ledger.Core/Ledger.Core.csproj",
+      "src/Ledger.Services/Ledger.Services.csproj",
+      "src/Ledger.Api/Ledger.Api.csproj"
+    ]
+  },
+  "evaluation": {
+    "test_project": "tests/Ledger.EvalTests.csproj",
+    "reward_mode": "dense_test_ratio",
+    "require_zero_warnings": false,
+    "expected_tests": 3
+  }
+}

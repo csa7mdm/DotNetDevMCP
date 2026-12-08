@@ -5,6 +5,16 @@ All notable changes to DotNetDevMCP are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Added
+- **HUD / DataVendor MCP RL Evaluation Harness (`evals/hud-dotnet-bench/`).**
+  - Stateless ephemeral `.NET 10` SDK container (`Dockerfile.eval`) built from the same SHA-pinned base image as the root `Dockerfile`, running non-root (`uid 10001`), exposing `DotNetDevMCP` over `stdio` or localhost `streamable-http` MCP with an isolated workspace copy per episode, pre-warmed offline `/nuget` cache (`--network none`), and zero golden solutions in the default agent image.
+  - Deterministic zero-dependency grader (`grade.py`) overlaying immutable hidden xUnit verification suites, running offline `dotnet restore` / `dotnet build --no-restore` / `dotnet test --no-build --no-restore`, enforcing anti-cheat warning/nullable suppression guards, and emitting machine-readable JSON rewards (`task_id`, `reward`, `passed`, `tests_passed`, `tests_total`, `duration_ms`, `diagnostics`).
+  - Five public `.NET 10` showcase tasks (`task-01-roslyn-refactor`, `task-02-async-deadlock-cancellation`, `task-03-efcore-nplus1-concurrency`, `task-04-nullable-generics`, `task-05-minimal-api-di-lifetime`), all verified offline (`baseline reward = 0.0` -> `golden reward = 1.0`).
+  - HUD/DataVendor manifest (`hud.json`), one-command local runners (`run-eval.ps1`, `run-eval.sh`), and SHA-pinned GitHub Actions workflow (`.github/workflows/eval-bench.yml`) with `permissions: read-all`.
+- **Supply-chain security hardening (OpenSSF Scorecard).** Enabled NuGet `packages.lock.json` dependency pinning across all solution projects, added `.github/workflows/scorecard.yml`, SLSA build provenance attestations, OIDC NuGet Trusted Publishing, and 40-char SHA-pinned GitHub Actions.
+
 ### Fixed
 - GitHub detected the license as "Other" because of the SharpTools attribution paragraph appended to `LICENSE`, so
   tools that read GitHub's license field (package scanners, MCP directories, company license checks) reported it as

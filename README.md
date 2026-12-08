@@ -159,7 +159,7 @@ mounted, so builds and tests the agent triggers can't reach the rest of your mac
 release with a Dockerfile), restore once with network, then register the sandboxed server:
 
 ```bash
-docker build -t dotnetdevmcp https://github.com/csa7mdm/DotNetDevMCP.git#v0.3.4
+docker build -t dotnetdevmcp https://github.com/csa7mdm/DotNetDevMCP.git#v0.4.0
 ```
 ```bash
 docker run --rm -v "${PWD}:/src" -v dotnetdevmcp-nuget:/home/mcp/.nuget/packages --memory 8g --memory-swap 8g --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges --entrypoint dotnet dotnetdevmcp restore /src/YourSolution.sln
@@ -177,6 +177,16 @@ It doesn't protect everything: the mounted repository is writable by design; onl
 the `docker` CLI (which needs root-equivalent daemon access on Linux); restore runs the solution's own build logic with
 network access; a shared package cache can carry a planted build file from one repo to another (use one volume per untrusted
 repo); and Docker Desktop's boundary is a VM kernel shared by all your containers.
+
+## HUD / DataVendor RL Evaluation Harness
+
+`evals/hud-dotnet-bench/` packages DotNetDevMCP as a stateless, deterministic `.NET 10` Reinforcement Learning (RL) and agent evaluation environment compatible with HUD and DataVendor workflows:
+
+- **Isolated Container Runtime (`evals/hud-dotnet-bench/Dockerfile.eval`)**: Non-root `mcp` (uid 10001), `--network none`, `--cap-drop ALL`, `--security-opt no-new-privileges`, pre-warmed offline NuGet cache (`/nuget`), ephemeral per-episode workspace copy, and zero golden solutions in the default agent image.
+- **Deterministic JSON Grader (`evals/hud-dotnet-bench/grade.py`)**: Overlays immutable hidden xUnit verification suites, runs offline `dotnet build` + `dotnet test`, enforces anti-cheat warning/nullable suppression guards, and emits machine-readable JSON rewards (`{"task_id":"...","reward":0.0..1.0,"passed":true|false,"tests_passed":N,"tests_total":M,"duration_ms":D,"diagnostics":[]}`).
+- **5 Public Showcase Tasks (`evals/hud-dotnet-bench/tasks/`)**: Covers multi-project Roslyn breaking refactors, async deadlocks and `CancellationToken` propagation, EF Core N+1 and optimistic concurrency conflicts, strict nullable/generic variance errors, and ASP.NET Core Minimal API captive DI lifetimes. Every task is CI-verified offline (`baseline reward = 0.0` -> `golden reward = 1.0`).
+- **One-Command Local Runner**: `./evals/hud-dotnet-bench/run-eval.ps1` (Windows) or `./evals/hud-dotnet-bench/run-eval.sh` (Linux/macOS), with full tool/resource/reward schema in [`evals/hud-dotnet-bench/hud.json`](https://github.com/csa7mdm/DotNetDevMCP/blob/main/evals/hud-dotnet-bench/hud.json).
+- **Enterprise & DataVendor Unseen Tasksets**: Frontier AI labs and enterprise teams can mount private, zero-PII, anti-contamination-verified `.NET 10` task packs (10 to 50+ unseen Roslyn, EF Core, ASP.NET Core, and high-throughput C# tasks) directly into this same container contract via `-v <private-tasks>:/mounted-tasks:ro`.
 
 ## Help, feedback and contributing
 
@@ -214,6 +224,7 @@ src/
   DotNetDevMCP.Monitoring/       process metrics
   DotNetDevMCP.Core/             interfaces and models shared by the above
 tests/                           xUnit tests
+evals/hud-dotnet-bench/          Containerized .NET 10 MCP RL eval harness, grader, hud.json, 5 showcase tasks
 benchmarks/                      BenchmarkDotNet suite; polly/ measures the tools on Polly
 docs/architecture/               design notes and ADRs
 ```
@@ -222,7 +233,7 @@ Built on the official [MCP C# SDK](https://github.com/modelcontextprotocol/cshar
 
 ## Status
 
-0.3.4. The Roslyn tools are mature (they come from SharpTools). Testing, build, git and orchestration are newer and have been exercised on this repository and a few others; expect rough edges on unusual project layouts. Issues and PRs welcome, see [CONTRIBUTING](https://github.com/csa7mdm/DotNetDevMCP/blob/main/CONTRIBUTING.md).
+0.4.0. The Roslyn tools are mature (they come from SharpTools). Testing, build, git, orchestration, and the HUD/DataVendor MCP RL evaluation harness are verified in CI across Windows and Linux containers; expect rough edges on unusual project layouts. Issues and PRs welcome, see [CONTRIBUTING](https://github.com/csa7mdm/DotNetDevMCP/blob/main/CONTRIBUTING.md).
 
 Known gaps: `dotnet_test_affected` follows C# references only (no reflection, no DI-by-convention, no string-keyed lookups), so a change reached only through those paths will not select the test; use `dryRun` to check what it picks. Calls through an interface or base class are followed. The project fallback follows `ProjectReference`s and NuGet package references: package references are now followed when the test project has been restored; cross-repo consumers are not. Builds and tests are not sandboxed (see Security). Tests that hang instead of failing are only caught by a run that finishes. Test attribute detection covers xUnit, NUnit and MSTest by attribute name. Past the command-line length limit the filter widens from methods to classes, then to the whole project (more tests, never fewer).
 

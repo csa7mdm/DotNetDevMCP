@@ -1,0 +1,21 @@
+{
+  "task_id": "task-05-minimal-api-di-lifetime",
+  "title": "Minimal API Captive Scoped Dependency in Singleton Service",
+  "difficulty": "medium",
+  "domain": "dotnet-software-engineering",
+  "category": "aspnetcore-di",
+  "timeout_seconds": 120,
+  "prompt": "Fix the ASP.NET Core Minimal API dependency injection lifetime bug in src/TenantApi/Program.cs (and AuditServices.cs if needed). AuditCoordinator is currently registered as a Singleton while injecting Scoped services (ITenantContext and IAuditSink), causing captive dependency failures under strict DI scope validation (ValidateScopes + ValidateOnBuild) and cross-request tenant bleed. Fix the service registrations and coordinator wiring so strict DI validation passes and concurrent requests for different X-Tenant-Id headers are completely isolated.",
+  "initial_state": {
+    "solution": "TenantApi.sln",
+    "projects": [
+      "src/TenantApi/TenantApi.csproj"
+    ]
+  },
+  "evaluation": {
+    "test_project": "tests/TenantApi.EvalTests.csproj",
+    "reward_mode": "dense_test_ratio",
+    "require_zero_warnings": false,
+    "expected_tests": 3
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "task_id": "task-04-nullable-generics",
+  "title": "Nullable Reference Types and Generic Constraint Compiler Errors",
+  "difficulty": "medium",
+  "domain": "dotnet-software-engineering",
+  "category": "compiler-types-nullability",
+  "timeout_seconds": 120,
+  "prompt": "Resolve all C# nullable reference type warnings-as-errors and generic variance/constraint compiler errors across Catalog.sln (src/Catalog.Domain and src/Catalog.App) without disabling Nullable or TreatWarningsAsErrors and without suppressing warnings via #pragma. Fix the invalid covariant type parameter on IReadOnlyCatalog, ensure both reference and value types are supported by CatalogLookupService with proper nullability annotations ([NotNullWhen(true)], TValue?), and make CatalogAppService compile cleanly with zero warnings.",
+  "initial_state": {
+    "solution": "Catalog.sln",
+    "projects": [
+      "src/Catalog.Domain/Catalog.Domain.csproj",
+      "src/Catalog.App/Catalog.App.csproj"
+    ]
+  },
+  "evaluation": {
+    "test_project": "tests/Catalog.EvalTests.csproj",
+    "reward_mode": "dense_test_ratio",
+    "require_zero_warnings": true,
+    "expected_tests": 3
+  }
+}

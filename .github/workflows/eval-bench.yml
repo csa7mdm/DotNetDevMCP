@@ -1,0 +1,85 @@
+name: HUD RL Eval Harness
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  hud-eval-bench:
+    name: Containerized MCP RL Eval (5 Showcase Tasks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build eval container image
+        run: docker build -f evals/hud-dotnet-bench/Dockerfile.eval -t dotnetdevmcp-eval:ci .
+
+      - name: Verify anti-contamination (no golden solutions in default image)
+        shell: bash
+        run: |
+          if docker run --rm --entrypoint bash dotnetdevmcp-eval:ci -c "find /eval -type d -name golden | grep -q ."; then
+            echo "ERROR: golden directory leaked into agent eval image!"
+            exit 1
+          fi
+          echo "Verified: zero golden directories inside agent eval image."
+
+      - name: Verify MCP stdio handshake in isolated episode (--network none)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, time
+          p = subprocess.Popen(
+              ["docker", "run", "-i", "--rm", "--network", "none",
+               "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "512",
+               "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+               "-e", "EVAL_TASK_ID=task-01-roslyn-refactor",
+               "dotnetdevmcp-eval:ci", "mcp-stdio", "--log-level", "Warning"],
+              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+          )
+          msgs = [
+              '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"hud-ci","version":"1"}}}',
+              '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+              '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+          ]
+          for m in msgs:
+              p.stdin.write(m + "\n")
+          p.stdin.flush()
+          count = 0
+          t0 = time.time()
+          while time.time() - t0 < 30:
+              line = p.stdout.readline()
+              if not line:
+                  break
+              obj = json.loads(line)
+              if obj.get("id") == 2:
+                  count = len(obj["result"]["tools"])
+                  break
+          p.stdin.close()
+          p.terminate()
+          print(f"MCP tools listed in eval episode: {count}")
+          assert count == 37, f"Expected 37 tools, got {count}"
+          PY
+
+      - name: Run 5 showcase tasks offline (baseline reward=0.0 -> golden reward=1.0)
+        shell: bash
+        run: |
+          SKIP_BUILD=1 EVAL_IMAGE=dotnetdevmcp-eval:ci ./evals/hud-dotnet-bench/run-eval.sh | tee eval-matrix.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("eval-matrix.json", encoding="utf-8"))
+          assert data["verified_all"] is True, "Not all tasks verified!"
+          assert data["tasks_count"] == 5, f"Expected 5 tasks, got {data['tasks_count']}"
+          for r in data["results"]:
+              assert r["baseline"]["reward"] == 0.0 and not r["baseline"]["passed"], f"Baseline failed guard: {r}"
+              assert r["golden"]["reward"] == 1.0 and r["golden"]["passed"], f"Golden failed guard: {r}"
+          print("Verified all 5 showcase tasks: baseline=0.0 -> golden=1.0")
+          PY
