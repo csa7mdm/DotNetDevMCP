@@ -4,8 +4,18 @@ set -euo pipefail
 MODE="${1:-mcp-stdio}"
 shift || true
 
+validate_task_id() {
+  local task_id="$1"
+  if [[ ! "${task_id}" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$ ]] || [[ "${task_id}" == *".."* ]]; then
+    echo "SECURITY: invalid EVAL_TASK_ID '${task_id}'" >&2
+    exit 2
+  fi
+}
+
 prepare_episode_workspace() {
   local task_id="$1"
+  validate_task_id "${task_id}"
+
   local tasks_root="${EVAL_TASKS_ROOT:-/eval/tasks}"
   local task_dir="${tasks_root}/${task_id}"
   if [[ ! -f "${task_dir}/task.json" ]]; then
@@ -22,6 +32,7 @@ prepare_episode_workspace() {
     cp "${tasks_root}/Directory.Packages.props" "${ep_dir}/Directory.Packages.props"
   fi
   cp -R "${task_dir}/workspace" "${ep_dir}/workspace"
+  chmod -R u+w "${ep_dir}/workspace"
 
   # Write offline NuGet config pointing strictly to the pre-warmed local cache.
   cat > "${ep_dir}/NuGet.Config" <<'EOF'
@@ -69,16 +80,26 @@ case "${MODE}" in
 
   grade)
     TIMEOUT_CAP="${EVAL_TIMEOUT_SECONDS:-300}"
-    exec timeout "${TIMEOUT_CAP}" python3 /eval/grade.py --nuget-cache /nuget "$@"
+    exec timeout -k 5 "${TIMEOUT_CAP}" python3 /eval/grade.py --nuget-cache /nuget "$@"
     ;;
 
   verify-all)
     TIMEOUT_CAP="${EVAL_TIMEOUT_SECONDS:-600}"
     TASKS_ROOT="${EVAL_TASKS_ROOT:-/eval/tasks}"
-    exec timeout "${TIMEOUT_CAP}" python3 /eval/grade.py --tasks-root "${TASKS_ROOT}" --verify-matrix --nuget-cache /nuget "$@"
+    exec timeout -k 5 "${TIMEOUT_CAP}" python3 /eval/grade.py --tasks-root "${TASKS_ROOT}" --verify-matrix --nuget-cache /nuget "$@"
+    ;;
+
+  redteam-test)
+    TIMEOUT_CAP="${EVAL_TIMEOUT_SECONDS:-300}"
+    TASKS_ROOT="/mounted-tasks"
+    if [[ ! -d "${TASKS_ROOT}" ]]; then
+      TASKS_ROOT="${EVAL_TASKS_ROOT:-/eval/tasks}"
+    fi
+    exec timeout -k 5 "${TIMEOUT_CAP}" python3 /eval/test_security_redteam.py --tasks-root "${TASKS_ROOT}" "$@"
     ;;
 
   *)
-    exec "${MODE}" "$@"
+    echo "Unsupported entrypoint mode: '${MODE}'. Allowed modes: mcp-stdio, mcp-http, grade, verify-all, redteam-test." >&2
+    exit 2
     ;;
 esac

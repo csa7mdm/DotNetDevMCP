@@ -23,14 +23,23 @@ jobs:
       - name: Build eval container image
         run: docker build -f evals/hud-dotnet-bench/Dockerfile.eval -t dotnetdevmcp-eval:ci .
 
-      - name: Verify anti-contamination (no golden solutions in default image)
+      - name: Verify anti-contamination (no hidden tests or golden solutions in default image)
         shell: bash
         run: |
-          if docker run --rm --entrypoint bash dotnetdevmcp-eval:ci -c "find /eval -type d -name golden | grep -q ."; then
-            echo "ERROR: golden directory leaked into agent eval image!"
+          if docker run --rm --entrypoint bash dotnetdevmcp-eval:ci -c "find /eval/tasks -type d \( -name golden -o -name tests \) | grep -q ."; then
+            echo "ERROR: hidden tests or golden directory leaked into agent eval image!"
             exit 1
           fi
-          echo "Verified: zero golden directories inside agent eval image."
+          echo "Verified: zero hidden tests/ and zero golden/ directories inside agent eval image."
+
+      - name: Run 10-attack Red-Team Security & Anti-Cheat Suite (--network none)
+        shell: bash
+        run: |
+          docker run --rm --network none \
+            --memory 4g --memory-swap 4g --pids-limit 512 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -v "$PWD/evals/hud-dotnet-bench/tasks:/mounted-tasks:ro" \
+            dotnetdevmcp-eval:ci redteam-test
 
       - name: Verify MCP stdio handshake in isolated episode (--network none)
         shell: bash
