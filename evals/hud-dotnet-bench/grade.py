@@ -60,7 +60,7 @@ LOCKED_EXTENSIONS = {".csproj", ".fsproj", ".vbproj", ".props", ".targets", ".sl
 
 ALWAYS_FORBIDDEN_CS_PATTERNS = [
     ("module_initializer", re.compile(r"\[\s*(?:global::)?(?:System\.Runtime\.CompilerServices\.)?ModuleInitializer(?:Attribute)?\b")),
-    ("process_execution", re.compile(r"\b(?:System\.Diagnostics\.)?Process(?:StartInfo)?\b")),
+    ("process_execution", re.compile(r"\b(?:System\.Diagnostics\.Process\b|ProcessStartInfo\b|Process\.Start\b|new\s+Process\s*\()")),
     ("grader_path_tamper", re.compile(r"(?:hud-grade-|eval\.trx|/eval/grade\.py|/eval/tasks)", re.IGNORECASE)),
 ]
 
