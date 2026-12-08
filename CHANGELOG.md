@@ -5,6 +5,17 @@ All notable changes to DotNetDevMCP are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+
+### Security
+- **RL Evaluation Harness Anti-Cheat & Container Hardening (`evals/hud-dotnet-bench/`).** Remediated 13 findings from independent adversarial red-team audits (Codex high-reasoning review + local uncensored red-team testing):
+  - Locked `/app`, `/nuget`, `/eval`, and `/eval/tasks` as root-owned read-only (`chmod a-w,a+rX`) so runtime user `mcp` (`uid 10001`) cannot overwrite the grader or task fixtures.
+  - Removed all hidden `tests/` and `golden/` directories from the default agent container image; hidden verification suites are mounted read-only only during separate `grade` / `verify-all` runs.
+  - Locked trusted project/MSBuild files (`.csproj`, `.sln`, `.props`, `.targets`, `Directory.Build.targets`, `NuGet.Config`, `.editorconfig`, `.runsettings`) against untrusted submission tampering, eliminating MSBuild `<Exec>` RCE and `<NoWarn>` bypasses.
+  - Added static C# anti-cheat preflight blocking `[ModuleInitializer]`, `System.Diagnostics.Process`, TRX/grader path tampering, and `#pragma warning disable` / `#nullable disable` / `[SuppressMessage]` on strict zero-warning tasks.
+  - Hardened staging against symlinks/reparse points and oversized submissions (`256` files / `16 MiB` caps), enforced a single monotonic deadline with process-group `SIGKILL` teardown (`timeout -k 5`), added strict TRX identity/uniqueness validation, reserved `reward=1.0` strictly for `passed=true`, added `--redact-diagnostics`, and validated `EVAL_TASK_ID` against path traversal.
+  - Added a 10-attack automated Red-Team Security Suite (`evals/hud-dotnet-bench/test_security_redteam.py`) wired into `.github/workflows/eval-bench.yml`.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

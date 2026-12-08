@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
 #
 # Stateless ephemeral .NET 10 SDK RL evaluation container for hud-dotnet-bench.
-# Reuses the exact SHA-pinned base image and DotNetDevMCP.Server build from the
-# root Dockerfile, adds a pre-warmed offline NuGet cache (/nuget), Python 3
-# deterministic grader, and strict non-root isolation.
-#
-# Build (agent-safe image without golden patches):
-#   docker build -f evals/hud-dotnet-bench/Dockerfile.eval -t dotnetdevmcp-eval:latest .
+# Security model (hardened against reward hacking & contamination):
+#   - Root-owned, read-only /app, /nuget, /eval, /eval/tasks (chmod a-w,a+rX).
+#   - Runtime user is unprivileged mcp (uid 10001) with setuid/setgid stripped.
+#   - Default agent image contains ONLY task.json + starter workspace/ (ZERO hidden
+#     verification tests/ and ZERO golden/ solutions).
+#   - Hidden tests (and golden/ during CI verification) are mounted read-only ONLY
+#     during separate grading container invocations (`grade` / `verify-all`).
 
 # mcr.microsoft.com/dotnet/sdk:10.0 (same SHA256 digest as root Dockerfile)
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:35d40304542c8689331f8cab17c65926cdf48fe711e289321d71924b230a7d29 AS build-server
@@ -27,7 +28,8 @@ COPY evals/hud-dotnet-bench/tasks/Directory.Packages.props /warmup/Directory.Pac
 COPY evals/hud-dotnet-bench/warmup/Warmup.csproj /warmup/Warmup.csproj
 RUN mkdir -p /nuget && dotnet restore /warmup/Warmup.csproj
 
-# Final ephemeral runtime image (strictly non-root, no golden answers baked in).
+# Final ephemeral runtime image (strictly non-root, root-owned read-only /eval,
+# zero hidden tests and zero golden solutions baked in).
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:35d40304542c8689331f8cab17c65926cdf48fe711e289321d71924b230a7d29 AS eval
 
 RUN apt-get update \
@@ -41,40 +43,39 @@ RUN git config --system --add safe.directory '*' \
     && find / -xdev -perm /6000 -type f -exec chmod a-s {} + \
     && useradd --uid 10001 --create-home --shell /usr/sbin/nologin mcp \
     && mkdir -p /home/mcp/.nuget/packages /eval/tasks /tmp \
-    && chmod -R a+rX /nuget \
-    && chown -R mcp:mcp /home/mcp /eval
+    && chown -R mcp:mcp /home/mcp
 
 COPY evals/hud-dotnet-bench/grade.py /eval/grade.py
 COPY evals/hud-dotnet-bench/entrypoint.sh /eval/entrypoint.sh
 COPY evals/hud-dotnet-bench/hud.json /eval/hud.json
 COPY evals/hud-dotnet-bench/NuGet.Offline.Config /eval/NuGet.Offline.Config
+COPY evals/hud-dotnet-bench/test_security_redteam.py /eval/test_security_redteam.py
 COPY evals/hud-dotnet-bench/tasks/Directory.Build.props /eval/tasks/Directory.Build.props
 COPY evals/hud-dotnet-bench/tasks/Directory.Packages.props /eval/tasks/Directory.Packages.props
 
-# Copy public showcase task workspaces and verification tests (never golden/ into default agent image).
+# Copy ONLY starter task.json + workspace/ into default agent image.
+# Hidden verification tests/ and golden/ solutions are strictly excluded.
 COPY evals/hud-dotnet-bench/tasks/task-01-roslyn-refactor/task.json /eval/tasks/task-01-roslyn-refactor/task.json
 COPY evals/hud-dotnet-bench/tasks/task-01-roslyn-refactor/workspace /eval/tasks/task-01-roslyn-refactor/workspace
-COPY evals/hud-dotnet-bench/tasks/task-01-roslyn-refactor/tests /eval/tasks/task-01-roslyn-refactor/tests
 
 COPY evals/hud-dotnet-bench/tasks/task-02-async-deadlock-cancellation/task.json /eval/tasks/task-02-async-deadlock-cancellation/task.json
 COPY evals/hud-dotnet-bench/tasks/task-02-async-deadlock-cancellation/workspace /eval/tasks/task-02-async-deadlock-cancellation/workspace
-COPY evals/hud-dotnet-bench/tasks/task-02-async-deadlock-cancellation/tests /eval/tasks/task-02-async-deadlock-cancellation/tests
 
 COPY evals/hud-dotnet-bench/tasks/task-03-efcore-nplus1-concurrency/task.json /eval/tasks/task-03-efcore-nplus1-concurrency/task.json
 COPY evals/hud-dotnet-bench/tasks/task-03-efcore-nplus1-concurrency/workspace /eval/tasks/task-03-efcore-nplus1-concurrency/workspace
-COPY evals/hud-dotnet-bench/tasks/task-03-efcore-nplus1-concurrency/tests /eval/tasks/task-03-efcore-nplus1-concurrency/tests
 
 COPY evals/hud-dotnet-bench/tasks/task-04-nullable-generics/task.json /eval/tasks/task-04-nullable-generics/task.json
 COPY evals/hud-dotnet-bench/tasks/task-04-nullable-generics/workspace /eval/tasks/task-04-nullable-generics/workspace
-COPY evals/hud-dotnet-bench/tasks/task-04-nullable-generics/tests /eval/tasks/task-04-nullable-generics/tests
 
 COPY evals/hud-dotnet-bench/tasks/task-05-minimal-api-di-lifetime/task.json /eval/tasks/task-05-minimal-api-di-lifetime/task.json
 COPY evals/hud-dotnet-bench/tasks/task-05-minimal-api-di-lifetime/workspace /eval/tasks/task-05-minimal-api-di-lifetime/workspace
-COPY evals/hud-dotnet-bench/tasks/task-05-minimal-api-di-lifetime/tests /eval/tasks/task-05-minimal-api-di-lifetime/tests
 
-RUN sed -i 's/\r$//' /eval/entrypoint.sh /eval/grade.py \
-    && chmod 0755 /eval/entrypoint.sh /eval/grade.py \
-    && chmod -R a+rX /eval
+# Lock /app, /nuget, and /eval as root-owned read-only so runtime user mcp (uid 10001)
+# cannot modify or replace the server, package cache, grader, entrypoint, or tasks.
+RUN sed -i 's/\r$//' /eval/entrypoint.sh /eval/grade.py /eval/test_security_redteam.py \
+    && chown -R root:root /app /nuget /eval \
+    && chmod -R a-w,a+rX /app /nuget /eval \
+    && chmod 0555 /eval/entrypoint.sh /eval/grade.py /eval/test_security_redteam.py
 
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \

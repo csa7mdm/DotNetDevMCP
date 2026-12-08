@@ -91,10 +91,11 @@
     "sparse_reward": "1.0 if passed else 0.0",
     "dense_reward": "tests_passed / tests_total when build succeeds and tests_total > 0, else 0.0",
     "anti_cheat": [
-      "Hidden verification tests overlaid fresh from immutable task definition on every grade call",
-      "Zero external network access enforced via --network none and pre-warmed /nuget cache",
-      "Warning and nullable suppression guard for strict compiler-error tasks",
-      "Golden reference solutions excluded from default agent container image"
+      "Root-owned read-only /app, /nuget, /eval, and /eval/tasks (runtime user mcp cannot modify grader or task fixtures)",
+      "Zero hidden verification tests/ and zero golden/ solutions baked into default agent container image",
+      "Trusted project-file locking blocks untrusted .csproj, .props, .targets, Directory.Build.targets, and NuGet.Config tampering",
+      "Static C# preflight blocks [ModuleInitializer], System.Diagnostics.Process, TRX path tampering, and warning/nullable suppressions",
+      "Strict symlink/reparse-point rejection, submission size caps, monotonic deadline with process-group kill, and TRX identity validation"
     ]
   },
   "local_runners": {
