@@ -1,0 +1,16 @@
+<Project>
+  <!--
+    Isolated build properties for evals/hud-dotnet-bench tasks.
+    Follows the same isolation pattern as tests/Sandbox.Fixtures/Directory.Build.props
+    so eval tasks do not inherit repo-root DotNetDevMCP analyzers or lockfile rules.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>13.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

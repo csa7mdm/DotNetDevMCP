@@ -1,0 +1,21 @@
+{
+  "task_id": "task-03-efcore-nplus1-concurrency",
+  "title": "EF Core N+1 Query Explosion and Optimistic Concurrency Tracking Fix",
+  "difficulty": "hard",
+  "domain": "dotnet-software-engineering",
+  "category": "efcore-data",
+  "timeout_seconds": 120,
+  "prompt": "Fix two EF Core bugs in OrderReportService (src/Orders.Data/OrderReportService.cs): (1) GetCustomerSummariesAsync causes an N+1 SQL query explosion and tracks read-only entities; rewrite it to use AsNoTracking() with a single SQL projection returning ordered CustomerOrderSummary records. (2) UpdateOrderStatusAsync fails when an entity is already tracked in the DbContext and does not properly enforce optimistic concurrency on Order.Version; fix it so valid updates bump Version by 1 and return OrderUpdateResult.Updated, missing rows return NotFound, and stale expectedVersion or DbUpdateConcurrencyException returns ConcurrencyConflict without corrupting newer data.",
+  "initial_state": {
+    "solution": "Orders.sln",
+    "projects": [
+      "src/Orders.Data/Orders.Data.csproj"
+    ]
+  },
+  "evaluation": {
+    "test_project": "tests/Orders.EvalTests.csproj",
+    "reward_mode": "dense_test_ratio",
+    "require_zero_warnings": false,
+    "expected_tests": 3
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_id": "hud-dotnet-bench",
+  "name": "DotNetDevMCP HUD/DataVendor RL Evaluation Harness",
+  "domain": "dotnet-software-engineering",
+  "license": "MIT",
+  "repository": "https://github.com/csa7mdm/DotNetDevMCP",
+  "runtime": {
+    "sdk": "net10.0",
+    "dockerfile": "evals/hud-dotnet-bench/Dockerfile.eval",
+    "image": "dotnetdevmcp-eval:latest",
+    "user": "mcp (uid 10001, non-root)",
+    "isolation": {
+      "network": "none",
+      "workspace_mode": "ephemeral-copy-per-episode",
+      "read_only_nuget_cache": "/nuget",
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges"]
+    },
+    "resources": {
+      "cpu_cores": 2,
+      "memory_limit": "4g",
+      "memory_swap_limit": "4g",
+      "pids_limit": 512,
+      "episode_timeout_seconds": 300,
+      "grader_timeout_seconds": 120
+    }
+  },
+  "mcp": {
+    "server_name": "DotNetDevMCP",
+    "protocol_version": "2025-06-18",
+    "transports": [
+      {
+        "type": "stdio",
+        "command": ["/eval/entrypoint.sh", "mcp-stdio"]
+      },
+      {
+        "type": "streamable-http",
+        "command": ["/eval/entrypoint.sh", "mcp-http"],
+        "default_port": 3001,
+        "loopback_only": true
+      }
+    ],
+    "default_tool_count": 37,
+    "tool_groups": [
+      {
+        "group": "code_intelligence_roslyn",
+        "count": 21,
+        "capabilities": [
+          "solution_load",
+          "symbol_search_and_definition",
+          "find_references_and_implementations",
+          "syntax_aware_rename_and_edit",
+          "manage_usings_and_attributes",
+          "complexity_analysis"
+        ]
+      },
+      {
+        "group": "testing",
+        "count": 3,
+        "tools": ["dotnet_test_run", "dotnet_test_discover", "dotnet_test_affected"]
+      },
+      {
+        "group": "build",
+        "count": 4,
+        "capabilities": ["build", "restore", "clean", "msbuild_properties"]
+      },
+      {
+        "group": "analysis",
+        "count": 5,
+        "capabilities": ["project_graph", "circular_dependencies", "quality_metrics", "outdated_packages"]
+      },
+      {
+        "group": "orchestration",
+        "count": 4,
+        "tools": ["orchestrate_parallel", "execute_workflow", "configure_resource_limits", "get_orchestration_metrics"]
+      }
+    ]
+  },
+  "reward_schema": {
+    "output_format": "json",
+    "fields": {
+      "task_id": "string",
+      "reward": "number (0.0 to 1.0 inclusive)",
+      "passed": "boolean (true iff build succeeds, tests_total > 0, and tests_passed == tests_total)",
+      "tests_passed": "integer >= 0",
+      "tests_total": "integer >= 0",
+      "duration_ms": "integer >= 0",
+      "diagnostics": "array<string> (compiler CS/CA/MSB codes or failing xUnit assertions)"
+    },
+    "sparse_reward": "1.0 if passed else 0.0",
+    "dense_reward": "tests_passed / tests_total when build succeeds and tests_total > 0, else 0.0",
+    "anti_cheat": [
+      "Hidden verification tests overlaid fresh from immutable task definition on every grade call",
+      "Zero external network access enforced via --network none and pre-warmed /nuget cache",
+      "Warning and nullable suppression guard for strict compiler-error tasks",
+      "Golden reference solutions excluded from default agent container image"
+    ]
+  },
+  "local_runners": {
+    "powershell": "./evals/hud-dotnet-bench/run-eval.ps1",
+    "bash": "./evals/hud-dotnet-bench/run-eval.sh"
+  },
+  "tasks": [
+    {
+      "task_id": "task-01-roslyn-refactor",
+      "difficulty": "medium",
+      "category": "roslyn-refactoring",
+      "path": "tasks/task-01-roslyn-refactor"
+    },
+    {
+      "task_id": "task-02-async-deadlock-cancellation",
+      "difficulty": "medium",
+      "category": "async-concurrency",
+      "path": "tasks/task-02-async-deadlock-cancellation"
+    },
+    {
+      "task_id": "task-03-efcore-nplus1-concurrency",
+      "difficulty": "hard",
+      "category": "efcore-data",
+      "path": "tasks/task-03-efcore-nplus1-concurrency"
+    },
+    {
+      "task_id": "task-04-nullable-generics",
+      "difficulty": "medium",
+      "category": "compiler-types-nullability",
+      "path": "tasks/task-04-nullable-generics"
+    },
+    {
+      "task_id": "task-05-minimal-api-di-lifetime",
+      "difficulty": "medium",
+      "category": "aspnetcore-di",
+      "path": "tasks/task-05-minimal-api-di-lifetime"
+    }
+  ]
+}

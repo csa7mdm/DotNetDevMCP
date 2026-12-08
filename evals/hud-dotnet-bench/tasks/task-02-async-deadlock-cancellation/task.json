@@ -1,0 +1,21 @@
+{
+  "task_id": "task-02-async-deadlock-cancellation",
+  "title": "Async Deadlock ConfigureAwait and CancellationToken Propagation",
+  "difficulty": "medium",
+  "domain": "dotnet-software-engineering",
+  "category": "async-concurrency",
+  "timeout_seconds": 120,
+  "prompt": "Fix the async deadlock and broken CancellationToken propagation in PipelineCoordinator (src/Pipeline.Core/PipelineCoordinator.cs). Eliminate sync-over-async blocking (.GetAwaiter().GetResult() / .Result), use await with ConfigureAwait(false) for library-safe execution under a single-threaded SynchronizationContext, and propagate CancellationToken cleanly through all async calls and batch loops.",
+  "initial_state": {
+    "solution": "Pipeline.sln",
+    "projects": [
+      "src/Pipeline.Core/Pipeline.Core.csproj"
+    ]
+  },
+  "evaluation": {
+    "test_project": "tests/Pipeline.EvalTests.csproj",
+    "reward_mode": "dense_test_ratio",
+    "require_zero_warnings": false,
+    "expected_tests": 3
+  }
+}
