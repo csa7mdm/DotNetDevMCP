@@ -9,6 +9,7 @@ An [MCP](https://modelcontextprotocol.io) server that gives AI coding agents rea
 [![Build and Test](https://github.com/csa7mdm/DotNetDevMCP/actions/workflows/build.yml/badge.svg)](https://github.com/csa7mdm/DotNetDevMCP/actions/workflows/build.yml)
 [![NuGet](https://img.shields.io/nuget/v/DotNetDevMCP.svg)](https://www.nuget.org/packages/DotNetDevMCP)
 [![NuGet downloads](https://img.shields.io/nuget/dt/DotNetDevMCP.svg)](https://www.nuget.org/packages/DotNetDevMCP)
+[![GitHub stars](https://img.shields.io/github/stars/csa7mdm/DotNetDevMCP.svg)](https://github.com/csa7mdm/DotNetDevMCP/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/csa7mdm/DotNetDevMCP/blob/main/LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 
@@ -27,6 +28,8 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 ```bash
 claude mcp add dotnetdevmcp -- dnx DotNetDevMCP --yes
 ```
+
+> **Using DotNetDevMCP on your .NET solution?** If Roslyn diagnostics or parallel test selection saved you a build loop, a [GitHub star](https://github.com/csa7mdm/DotNetDevMCP/stargazers) helps other .NET + AI developers find it (and [open an issue](https://github.com/csa7mdm/DotNetDevMCP/issues/new) if a solution layout trips it up).
 
 **VS Code / Visual Studio** (`.mcp.json` or `.vscode/mcp.json`)
 
