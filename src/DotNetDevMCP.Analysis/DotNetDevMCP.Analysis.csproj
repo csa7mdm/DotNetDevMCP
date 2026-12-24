@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.Build" />
     <PackageReference Include="Microsoft.Build.Framework" />
     <PackageReference Include="Microsoft.Build.Utilities.Core" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="NuGet.ProjectModel" />
     <PackageReference Include="System.Text.Json" />
   </ItemGroup>

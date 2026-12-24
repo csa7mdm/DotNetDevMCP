@@ -246,11 +246,6 @@
           "System.Composition.Runtime": "9.0.0"
         }
       },
-      "System.Security.Cryptography.Pkcs": {
-        "type": "Transitive",
-        "resolved": "8.0.1",
-        "contentHash": "CoCRHFym33aUSf/NtWSVSZa99dkd0Hm7OCZUxORBjRB16LNhIEOf8THPqzIYlvKM0nNDAPTRBa1FxEECrgaxxA=="
-      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
         "resolved": "8.0.0",
@@ -260,8 +255,8 @@
         "type": "Project",
         "dependencies": {
           "DiffPlex": "[1.9.0, )",
-          "DotNetDevMCP.Core": "[0.3.4, )",
-          "ICSharpCode.Decompiler": "[9.1.0.7988, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
+          "ICSharpCode.Decompiler": "[11.1.0.9782, )",
           "LibGit2Sharp": "[0.32.0, )",
           "Microsoft.CodeAnalysis.CSharp": "[5.0.0, )",
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "[5.0.0, )",
@@ -270,7 +265,8 @@
           "Microsoft.Extensions.FileSystemGlobbing": "[10.0.12, )",
           "ModelContextProtocol": "[2.2.0, )",
           "NuGet.Protocol": "[7.9.0, )",
-          "System.Reflection.MetadataLoadContext": "[10.0.12, )"
+          "System.Reflection.MetadataLoadContext": "[10.0.12, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "dotnetdevmcp.core": {
@@ -288,9 +284,9 @@
       },
       "ICSharpCode.Decompiler": {
         "type": "CentralTransitive",
-        "requested": "[9.1.0.7988, )",
-        "resolved": "9.1.0.7988",
-        "contentHash": "N5HEh7n/9GpnkH6ojwPbzWbO1Ma+SFZCKafz69uRLnkt/bWzPON7wf7NLxTdU/fGWPnG2TEXRsu5DnRyvIQSaQ=="
+        "requested": "[11.1.0.9782, )",
+        "resolved": "11.1.0.9782",
+        "contentHash": "8aXhTlTHfq+Ng+w415pMapSfhsI768AQrix7q3lDf8BBbmPyNUaJVB+mFg2Sv7oCs72MZkK2Zk8K6DE6tsb1Mg=="
       },
       "LibGit2Sharp": {
         "type": "CentralTransitive",
@@ -303,7 +299,7 @@
       },
       "Microsoft.Build.Framework": {
         "type": "CentralTransitive",
-        "requested": "[17.12.50, )",
+        "requested": "[18.10.1, )",
         "resolved": "17.11.31",
         "contentHash": "9bGe48OGm0EO69HHpex0shnNLH7ZEB4Nwj7mofeLUoQcl9NeuIJe9F9dawKJF3E0bf5qPTwH/v3eyCXgMD4HuA=="
       },
@@ -380,6 +376,12 @@
         "requested": "[10.0.12, )",
         "resolved": "10.0.12",
         "contentHash": "+DWu1fzj75I1FgdHSg3crgeZmfF2z55x1+OXF2IO2Lcq/iNgM9tL734pxAG0vo5iE82FVPHwbqUt31o8ipPBWg=="
+      },
+      "System.Security.Cryptography.Pkcs": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
       }
     }
   }
