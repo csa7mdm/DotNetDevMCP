@@ -141,7 +141,8 @@ jobs:
 
       - name: Run sandbox containment tests (with sandbox flags)
         run: |
-          docker run --rm \
+          # --init: the .NET 11 SDK CLI never exits when it is PID 1 and has started the compiler server.
+          docker run --rm --init \
             --user "$(id -u):$(id -g)" \
             -e HOME=/tmp \
             -e NUGET_PACKAGES=/nuget \
@@ -165,7 +166,8 @@ jobs:
       - name: Run sandbox containment tests (without sandbox flags - must fail)
         run: |
           set +e
-          docker run --rm \
+          # --init: the .NET 11 SDK CLI never exits when it is PID 1 and has started the compiler server.
+          docker run --rm --init \
             --user "$(id -u):$(id -g)" \
             -e HOME=/tmp \
             -e NUGET_PACKAGES=/nuget \
