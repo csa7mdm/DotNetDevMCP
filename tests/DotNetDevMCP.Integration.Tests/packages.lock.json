@@ -4,9 +4,9 @@
     "net10.0": {
       "coverlet.collector": {
         "type": "Direct",
-        "requested": "[6.0.4, )",
-        "resolved": "6.0.4",
-        "contentHash": "lkhqpF8Pu2Y7IiN7OntbsTtdbpR1syMsm2F3IgX6ootA4ffRqWL5jF7XipHuZQTdVuWG/gVAAcf8mjk8Tz0xPg=="
+        "requested": "[10.0.1, )",
+        "resolved": "10.0.1",
+        "contentHash": "27jXSV/0DbVqF5jDrAxuQFZ9oaz6gmG03p8ttxAFk+X0M4woFYj7MoWDLCna5EGLb0CE6OE7X6ZH3Wt5smTtaA=="
       },
       "Microsoft.CodeAnalysis.NetAnalyzers": {
         "type": "Direct",
@@ -254,8 +254,8 @@
       },
       "Microsoft.NET.StringTools": {
         "type": "Transitive",
-        "resolved": "17.12.50",
-        "contentHash": "rhvi40y5yVdsr1YujPrBOD3McCh9gWucUBOSpgqdUZAznkgSnO/f6flpmfP98N8kGnVd317ikHEe2KNukycWxA=="
+        "resolved": "18.10.1",
+        "contentHash": "/fIQMMIRzamkho+Teh7K0G8YaH85s2meFwxjFleBJ1DMnX2RHnRjg4xyWoFbmj260Vl4W2b1r7CuvbMAC+W+nQ=="
       },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
@@ -449,11 +449,6 @@
         "resolved": "8.0.0",
         "contentHash": "fdYxcRjQqTTacKId/2IECojlDSFvp7LP5N78+0z/xH7v/Tuw5ZAxu23Y6PTCRinqyu2ePx+Gn1098NC6jM6d+A=="
       },
-      "System.Security.Cryptography.Pkcs": {
-        "type": "Transitive",
-        "resolved": "8.0.1",
-        "contentHash": "CoCRHFym33aUSf/NtWSVSZa99dkd0Hm7OCZUxORBjRB16LNhIEOf8THPqzIYlvKM0nNDAPTRBa1FxEECrgaxxA=="
-      },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
         "resolved": "8.0.0",
@@ -502,14 +497,14 @@
       "DotNetDevMCP": {
         "type": "Project",
         "dependencies": {
-          "DotNetDevMCP.Analysis": "[0.3.4, )",
-          "DotNetDevMCP.Build": "[0.3.4, )",
-          "DotNetDevMCP.CodeIntelligence": "[0.3.4, )",
-          "DotNetDevMCP.Core": "[0.3.4, )",
-          "DotNetDevMCP.Monitoring": "[0.3.4, )",
-          "DotNetDevMCP.Orchestration": "[0.3.4, )",
-          "DotNetDevMCP.SourceControl": "[0.3.4, )",
-          "DotNetDevMCP.Testing": "[0.3.4, )",
+          "DotNetDevMCP.Analysis": "[0.4.1, )",
+          "DotNetDevMCP.Build": "[0.4.1, )",
+          "DotNetDevMCP.CodeIntelligence": "[0.4.1, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
+          "DotNetDevMCP.Monitoring": "[0.4.1, )",
+          "DotNetDevMCP.Orchestration": "[0.4.1, )",
+          "DotNetDevMCP.SourceControl": "[0.4.1, )",
+          "DotNetDevMCP.Testing": "[0.4.1, )",
           "ModelContextProtocol.AspNetCore": "[2.2.0, )",
           "Serilog.AspNetCore": "[10.0.0, )",
           "Serilog.Sinks.Async": "[2.1.0, )",
@@ -521,17 +516,18 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Build": "[17.12.50, )",
-          "Microsoft.Build.Framework": "[17.12.50, )",
-          "Microsoft.Build.Utilities.Core": "[17.12.50, )",
+          "Microsoft.Build.Framework": "[18.10.1, )",
+          "Microsoft.Build.Utilities.Core": "[18.10.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.12, )",
           "ModelContextProtocol": "[2.2.0, )",
-          "NuGet.ProjectModel": "[7.9.0, )"
+          "NuGet.ProjectModel": "[7.9.0, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "dotnetdevmcp.build": {
         "type": "Project",
         "dependencies": {
-          "DotNetDevMCP.Core": "[0.3.4, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.12, )",
           "ModelContextProtocol": "[2.2.0, )"
         }
@@ -540,8 +536,8 @@
         "type": "Project",
         "dependencies": {
           "DiffPlex": "[1.9.0, )",
-          "DotNetDevMCP.Core": "[0.3.4, )",
-          "ICSharpCode.Decompiler": "[9.1.0.7988, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
+          "ICSharpCode.Decompiler": "[11.1.0.9782, )",
           "LibGit2Sharp": "[0.32.0, )",
           "Microsoft.CodeAnalysis.CSharp": "[5.0.0, )",
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "[5.0.0, )",
@@ -550,7 +546,8 @@
           "Microsoft.Extensions.FileSystemGlobbing": "[10.0.12, )",
           "ModelContextProtocol": "[2.2.0, )",
           "NuGet.Protocol": "[7.9.0, )",
-          "System.Reflection.MetadataLoadContext": "[10.0.12, )"
+          "System.Reflection.MetadataLoadContext": "[10.0.12, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "dotnetdevmcp.core": {
@@ -572,7 +569,7 @@
       "dotnetdevmcp.orchestration": {
         "type": "Project",
         "dependencies": {
-          "DotNetDevMCP.Core": "[0.3.4, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.12, )",
           "ModelContextProtocol": "[2.2.0, )"
         }
@@ -580,15 +577,15 @@
       "dotnetdevmcp.sourcecontrol": {
         "type": "Project",
         "dependencies": {
-          "DotNetDevMCP.Core": "[0.3.4, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
           "ModelContextProtocol": "[2.2.0, )"
         }
       },
       "dotnetdevmcp.testing": {
         "type": "Project",
         "dependencies": {
-          "DotNetDevMCP.CodeIntelligence": "[0.3.4, )",
-          "DotNetDevMCP.Core": "[0.3.4, )",
+          "DotNetDevMCP.CodeIntelligence": "[0.4.1, )",
+          "DotNetDevMCP.Core": "[0.4.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.12, )",
           "ModelContextProtocol": "[2.2.0, )"
         }
@@ -601,9 +598,9 @@
       },
       "ICSharpCode.Decompiler": {
         "type": "CentralTransitive",
-        "requested": "[9.1.0.7988, )",
-        "resolved": "9.1.0.7988",
-        "contentHash": "N5HEh7n/9GpnkH6ojwPbzWbO1Ma+SFZCKafz69uRLnkt/bWzPON7wf7NLxTdU/fGWPnG2TEXRsu5DnRyvIQSaQ=="
+        "requested": "[11.1.0.9782, )",
+        "resolved": "11.1.0.9782",
+        "contentHash": "8aXhTlTHfq+Ng+w415pMapSfhsI768AQrix7q3lDf8BBbmPyNUaJVB+mFg2Sv7oCs72MZkK2Zk8K6DE6tsb1Mg=="
       },
       "LibGit2Sharp": {
         "type": "CentralTransitive",
@@ -628,19 +625,20 @@
       },
       "Microsoft.Build.Framework": {
         "type": "CentralTransitive",
-        "requested": "[17.12.50, )",
-        "resolved": "17.12.50",
-        "contentHash": "XTN/hQno3vq5ahhCsQTxvQtFy8zLnl89/uyI78lyU6VCpj09kwTP2VL3xcHND7nriDueUD6MfKh/fJRXayR9kw=="
+        "requested": "[18.10.1, )",
+        "resolved": "18.10.1",
+        "contentHash": "nL8dvvg9V/6PJQ92iQheiGnpkgS/VTBV2py8XM0pzxRYc8byHY83IuriHa3YXkLf3KMWnKlkdoTTt0c5irOXZQ==",
+        "dependencies": {
+          "Microsoft.NET.StringTools": "[18.10.1]"
+        }
       },
       "Microsoft.Build.Utilities.Core": {
         "type": "CentralTransitive",
-        "requested": "[17.12.50, )",
-        "resolved": "17.12.50",
-        "contentHash": "mfMHgi6Tp72xsLwYMM37clD5mEBvsaGQsehSyUcmXNzF63NQPqyRAG9xyC/B/vDjbrRNIX/GHo1mAA0ZLk+uOQ==",
+        "requested": "[18.10.1, )",
+        "resolved": "18.10.1",
+        "contentHash": "MXBaRIyOuy55jMsv8YMUEsyM9itWaPnfB56qe2St9fYF1YavL4MnCZovKP4Q1AiR1+RgMyLql3OfNbghDM3PbA==",
         "dependencies": {
-          "Microsoft.Build.Framework": "17.12.50",
-          "Microsoft.NET.StringTools": "17.12.50",
-          "System.Configuration.ConfigurationManager": "8.0.0"
+          "Microsoft.Build.Framework": "[18.10.1]"
         }
       },
       "Microsoft.CodeAnalysis.Common": {
@@ -839,6 +837,12 @@
         "requested": "[10.0.12, )",
         "resolved": "10.0.12",
         "contentHash": "+DWu1fzj75I1FgdHSg3crgeZmfF2z55x1+OXF2IO2Lcq/iNgM9tL734pxAG0vo5iE82FVPHwbqUt31o8ipPBWg=="
+      },
+      "System.Security.Cryptography.Pkcs": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
       }
     }
   }
