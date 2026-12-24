@@ -23,7 +23,10 @@ jobs:
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '10.0.x'
+          # 11.0.x: Net11SolutionTests loads a net11 solution.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Version from tag
         id: v
