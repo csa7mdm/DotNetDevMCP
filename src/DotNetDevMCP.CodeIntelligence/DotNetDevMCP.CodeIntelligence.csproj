@@ -31,6 +31,7 @@
     <PackageReference Include="ModelContextProtocol" />
 
     <!-- NuGet -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
     <PackageReference Include="NuGet.Protocol" />
 
     <!-- Reflection -->
