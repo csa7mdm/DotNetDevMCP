@@ -21,7 +21,7 @@ New here? The [wiki](https://github.com/csa7mdm/DotNetDevMCP/wiki) has a [first-
 
 ## Install
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). To analyze .NET 11 / C# 15 solutions, install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) as well.
 
 **Claude Code**
 
