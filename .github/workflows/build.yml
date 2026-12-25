@@ -68,6 +68,10 @@ jobs:
           echo "tools listed (--enable git,monitoring): $count"
           test "$count" -eq 53
 
+      - name: Smoke test (the built server loads a solution)
+        shell: bash
+        run: python -c "import sys,os; sys.path.insert(0,'benchmarks/polly'); from mcpc import Mcp; m=Mcp(['dotnet','src/DotNetDevMCP.Server/bin/Release/net10.0/dotnetdevmcp.dll']); t=m.call('SharpTool_LoadSolution', solutionPath=os.path.abspath('DotNetDevMCP.sln'))[1]; print(t[:300]); sys.exit(t.startswith(('[isError]','ERROR:')))"
+
       - name: Pack tool
         if: matrix.os == 'ubuntu-latest'
         run: dotnet pack src/DotNetDevMCP.Server/DotNetDevMCP.Server.csproj --configuration Release --no-build --output artifacts
