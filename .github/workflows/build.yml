@@ -25,7 +25,10 @@ jobs:
 
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
-          dotnet-version: '10.0.x'
+          # 11.0.x: Net11SolutionTests loads a net11 solution.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore DotNetDevMCP.sln
@@ -138,6 +141,8 @@ jobs:
 
       - name: Run sandbox containment tests (with sandbox flags)
         run: |
+          # sh is PID 1: the .NET 11 SDK CLI never exits as PID 1 once it has started the compiler server.
+          # Not --init, which bind-mounts docker-init from the host and trips the mount check.
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             -e HOME=/tmp \
@@ -150,8 +155,8 @@ jobs:
             --security-opt no-new-privileges \
             -v "$PWD/tests/Sandbox.Fixtures:/src" \
             -v nuget:/nuget:ro \
-            --entrypoint dotnet \
-            dotnetdevmcp:ci test /src --no-restore -- RunConfiguration.TreatNoTestsAsError=true
+            --entrypoint sh \
+            dotnetdevmcp:ci -c 'dotnet test /src --no-restore -- RunConfiguration.TreatNoTestsAsError=true; exit $?'
 
       # Negative control: the same run, minus every sandbox flag. The fixtures
       # assert things the flags themselves cause (empty capability bounding
@@ -162,14 +167,16 @@ jobs:
       - name: Run sandbox containment tests (without sandbox flags - must fail)
         run: |
           set +e
+          # sh is PID 1: the .NET 11 SDK CLI never exits as PID 1 once it has started the compiler server.
+          # Not --init, which bind-mounts docker-init from the host and trips the mount check.
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             -e HOME=/tmp \
             -e NUGET_PACKAGES=/nuget \
             -v "$PWD/tests/Sandbox.Fixtures:/src" \
             -v nuget:/nuget \
-            --entrypoint dotnet \
-            dotnetdevmcp:ci test /src --no-restore -- RunConfiguration.TreatNoTestsAsError=true > negative.log 2>&1
+            --entrypoint sh \
+            dotnetdevmcp:ci -c 'dotnet test /src --no-restore -- RunConfiguration.TreatNoTestsAsError=true; exit $?' > negative.log 2>&1
           code=$?
           set -e
           cat negative.log

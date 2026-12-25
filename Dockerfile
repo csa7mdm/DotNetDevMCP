@@ -2,7 +2,7 @@
 #
 # Multi-stage build for DotNetDevMCP.
 #
-# The runtime stage uses the full SDK image (not aspnet/runtime) because the
+# The runtime stage uses the full SDK 11 image (not aspnet/runtime) because the
 # server itself shells out to `dotnet build` / `dotnet test` / `dotnet restore`
 # against the caller's mounted solution - the SDK toolchain must be present
 # at runtime, not just at build time.
@@ -13,8 +13,10 @@ WORKDIR /repo
 COPY . .
 RUN dotnet publish src/DotNetDevMCP.Server -c Release -o /app
 
-# mcr.microsoft.com/dotnet/sdk:10.0
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:35d40304542c8689331f8cab17c65926cdf48fe711e289321d71924b230a7d29
+# mcr.microsoft.com/dotnet/sdk:11.0 - SDK 11 so mounted net11 solutions can be built and analyzed.
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831
+# The server and net10 test projects still need the .NET 10 runtimes.
+COPY --from=build /usr/share/dotnet/shared /usr/share/dotnet/shared
 COPY --from=build /app /app
 
 # Git treats a repository owned by a different uid than the process running it
