@@ -5,6 +5,19 @@ All notable changes to DotNetDevMCP are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+### Added
+- **.NET 11 / C# 15 solution analysis.** Roslyn is upgraded from 5.0.0 to 5.13.0, so solutions using C# 15 syntax such as `union` now load and analyze. Install the .NET 11 SDK next to the .NET 10 SDK to analyze `net11.0` projects. The server itself still runs on .NET 10.
+- **Reproducible two-version benchmark** (`benchmarks/official/`, run by `.github/workflows/benchmark.yml`). Compared with 0.4.1 on Linux (10 rounds), load time, find-references, affected-test selection and peak memory showed no clear difference.
+
+### Changed
+- The Docker image ships the .NET 11 SDK, with the .NET 10 runtime for the server.
+- ICSharpCode.Decompiler upgraded from 9.1.0 to 11.1.0.
+
+### Security
+- System.Text.Json patched to 10.0.16 and System.Security.Cryptography.Pkcs pinned to 10.0.16.
+
 ## [0.4.1] - 2026-12-08
 
 ### Security
