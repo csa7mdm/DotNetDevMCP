@@ -1,6 +1,7 @@
 # DotNetDevMCP
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/csa7mdm/DotNetDevMCP/badge)](https://scorecard.dev/viewer/?uri=github.com/csa7mdm/DotNetDevMCP)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18980/badge)](https://www.bestpractices.dev/projects/18980)
 
 <!-- mcp-name: io.github.csa7mdm/dotnetdevmcp -->
 
