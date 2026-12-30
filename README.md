@@ -31,6 +31,8 @@ claude mcp add dotnetdevmcp -- dnx DotNetDevMCP --yes
 ```
 
 > **Using DotNetDevMCP on your .NET solution?** If Roslyn diagnostics or parallel test selection saved you a build loop, a [GitHub star](https://github.com/csa7mdm/DotNetDevMCP/stargazers) helps other .NET + AI developers find it (and [open an issue](https://github.com/csa7mdm/DotNetDevMCP/issues/new) if a solution layout trips it up).
+>
+> **Want the complete Token-Cut Playbook + .NET 10 Roslyn MCP Evaluation Blueprint?** [Get the Starter Kit ($29)](https://maqamdev.gumroad.com/l/mizan-token-cut-kit) or [book a 1-week .NET 10 MCP / AI Bill Reduction Sprint ($1,500)](https://calendly.com/cs-a7md-m/15min).
 
 **VS Code / Visual Studio** (`.mcp.json` or `.vscode/mcp.json`)
 
