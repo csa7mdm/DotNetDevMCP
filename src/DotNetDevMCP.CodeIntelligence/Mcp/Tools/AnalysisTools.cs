@@ -728,9 +728,12 @@ public static partial class AnalysisTools {
             int count = 0;
 
             // Multi-targeted projects load once per TFM, so each source location comes back once per TFM: count and show it once.
+            // Sort deterministically BEFORE taking the top-20 slice so results never depend on Roslyn parallel discovery order.
             var uniqueLocations = referencedSymbols.SelectMany(rs => rs.Locations)
                 .Where(l => l.Location.IsInSource)
                 .DistinctBy(l => (l.Document.FilePath, l.Location.SourceSpan.Start))
+                .OrderBy(l => l.Document.FilePath ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(l => l.Location.SourceSpan.Start)
                 .ToList();
 
             try {
@@ -835,6 +838,130 @@ public static partial class AnalysisTools {
                 throw new McpException($"Failed to find references for symbol '{fullyQualifiedSymbolName}': {ex.Message}");
             }
         }, logger, nameof(FindReferences), cancellationToken);
+    }
+
+    [McpServerTool(Name = ToolHelpers.SharpToolPrefix + nameof(CheckDiagnostics), Idempotent = true, ReadOnly = true, Destructive = false, OpenWorld = false)]
+    [Description("Checks compiler diagnostics (errors and warnings) across the loaded solution or a specific project using Roslyn compilations without running a full disk build.")]
+    public static async Task<object> CheckDiagnostics(
+        ISolutionManager solutionManager,
+        ILogger<AnalysisToolsLogCategory> logger,
+        [Description("Minimum severity to include: 'Error', 'Warning', 'Info', or 'All' (default 'Error').")] string severityFilter = "Error",
+        [Description("Optional project name filter (case-insensitive).")] string? projectName = null,
+        [Description("Maximum number of diagnostics to return (default 100, max 500).")] int maxDiagnostics = 100,
+        CancellationToken cancellationToken = default) {
+        return await ErrorHandlingHelpers.ExecuteWithErrorHandlingAsync(async () => {
+            ToolHelpers.EnsureSolutionLoadedWithDetails(solutionManager, logger, nameof(CheckDiagnostics));
+            var solution = solutionManager.CurrentSolution
+                ?? throw new McpException("No solution is currently loaded.");
+            var solutionDirectory = Path.GetDirectoryName(solution.FilePath);
+            var clampedMax = Math.Clamp(maxDiagnostics, 1, 500);
+
+            logger.LogInformation("Executing '{CheckDiagnostics}' (severity={Severity}, project={Project}, max={Max})",
+                nameof(CheckDiagnostics), severityFilter, projectName ?? "*", clampedMax);
+
+            var result = await CollectDiagnosticsAsync(
+                solution,
+                solutionDirectory,
+                severityFilter,
+                projectName,
+                clampedMax,
+                cancellationToken);
+
+            return ToolHelpers.ToJson(result);
+        }, logger, nameof(CheckDiagnostics), cancellationToken);
+    }
+
+    public static async Task<object> CollectDiagnosticsAsync(
+        Solution solution,
+        string? solutionDirectory,
+        string severityFilter,
+        string? projectName,
+        int maxDiagnostics,
+        CancellationToken cancellationToken) {
+        var minSeverity = ParseMinimumSeverity(severityFilter);
+        var projects = solution.Projects
+            .Where(p => string.IsNullOrWhiteSpace(projectName) ||
+                        string.Equals(p.Name, projectName.Trim(), StringComparison.OrdinalIgnoreCase))
+            .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var allItems = new List<(int SeverityRank, string FilePath, int Line, int Column, string Id, string Project, string Severity, string Message)>();
+        var seen = new HashSet<(string Id, string FilePath, int Line, int Column, string Message)>();
+
+        foreach (var project in projects) {
+            cancellationToken.ThrowIfCancellationRequested();
+            var compilation = await project.GetCompilationAsync(cancellationToken);
+            if (compilation == null) {
+                continue;
+            }
+
+            foreach (var diag in compilation.GetDiagnostics(cancellationToken)) {
+                if (diag.Severity < minSeverity) {
+                    continue;
+                }
+
+                var lineSpan = diag.Location.IsInSource ? diag.Location.GetLineSpan() : default;
+                var filePath = diag.Location.IsInSource
+                    ? ToRelativePath(lineSpan.Path, solutionDirectory)
+                    : $"[{project.Name}]";
+                var line = diag.Location.IsInSource ? lineSpan.StartLinePosition.Line + 1 : 0;
+                var col = diag.Location.IsInSource ? lineSpan.StartLinePosition.Character + 1 : 0;
+                var msg = diag.GetMessage();
+
+                if (!seen.Add((diag.Id, filePath, line, col, msg))) {
+                    continue;
+                }
+
+                allItems.Add((
+                    -(int)diag.Severity,
+                    filePath,
+                    line,
+                    col,
+                    diag.Id,
+                    project.Name,
+                    diag.Severity.ToString(),
+                    msg));
+            }
+        }
+
+        var ordered = allItems
+            .OrderBy(d => d.SeverityRank)
+            .ThenBy(d => d.FilePath, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(d => d.Line)
+            .ThenBy(d => d.Column)
+            .ThenBy(d => d.Id, StringComparer.Ordinal)
+            .ToList();
+
+        var displayed = ordered
+            .Take(maxDiagnostics)
+            .Select(d => new {
+                id = d.Id,
+                severity = d.Severity,
+                project = d.Project,
+                filePath = d.FilePath,
+                line = d.Line,
+                column = d.Column,
+                message = d.Message
+            })
+            .ToList();
+
+        return new {
+            totalDiagnostics = ordered.Count,
+            displayedDiagnostics = displayed.Count,
+            truncated = ordered.Count > displayed.Count,
+            errorCount = ordered.Count(d => d.Severity == nameof(DiagnosticSeverity.Error)),
+            warningCount = ordered.Count(d => d.Severity == nameof(DiagnosticSeverity.Warning)),
+            diagnostics = displayed
+        };
+    }
+
+    private static DiagnosticSeverity ParseMinimumSeverity(string? severityFilter) {
+        return (severityFilter ?? "Error").Trim().ToLowerInvariant() switch {
+            "all" or "hidden" => DiagnosticSeverity.Hidden,
+            "info" => DiagnosticSeverity.Info,
+            "warning" or "warn" => DiagnosticSeverity.Warning,
+            _ => DiagnosticSeverity.Error
+        };
     }
 
     //Disabled for now, didn't seem useful, should be partially included in view definition
