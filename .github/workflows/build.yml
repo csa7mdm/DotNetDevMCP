@@ -57,7 +57,7 @@ jobs:
             | "$exe" --log-level Warning 2>/dev/null > smoke-default.out || true
           count=$(count_tools smoke-default.out)
           echo "tools listed (default): $count"
-          test "$count" -eq 37
+          test "$count" -eq 38
 
           { printf '%s\n' \
               '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
@@ -66,7 +66,7 @@ jobs:
             | "$exe" --log-level Warning --enable git,monitoring 2>/dev/null > smoke-enabled.out || true
           count=$(count_tools smoke-enabled.out)
           echo "tools listed (--enable git,monitoring): $count"
-          test "$count" -eq 53
+          test "$count" -eq 54
 
       - name: Smoke test (the built server loads a solution)
         shell: bash
@@ -124,7 +124,7 @@ jobs:
             | docker run -i --rm dotnetdevmcp:ci --log-level Warning 2>/dev/null > smoke-container.out || true
           count=$(count_tools smoke-container.out)
           echo "tools listed (container, default): $count"
-          test "$count" -eq 37
+          test "$count" -eq 38
 
       # Native-Linux form (see README/SECURITY.md "Run it in a container"):
       # `--user "$(id -u):$(id -g)"` matches the container to the runner's own

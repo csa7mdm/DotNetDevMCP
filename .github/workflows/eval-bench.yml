@@ -75,7 +75,7 @@ jobs:
           p.stdin.close()
           p.terminate()
           print(f"MCP tools listed in eval episode: {count}")
-          assert count == 37, f"Expected 37 tools, got {count}"
+          assert count == 38, f"Expected 38 tools, got {count}"
           PY
 
       - name: Run 5 showcase tasks offline (baseline reward=0.0 -> golden reward=1.0)
