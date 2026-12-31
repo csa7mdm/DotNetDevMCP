@@ -1,17 +1,21 @@
 name: Release
 
-# Tag `vX.Y.Z` -> build, test, pack the tool, publish to NuGet.org, create a GitHub release.
+# Tag `vX.Y.Z` -> build, test, pack the tool, publish to NuGet.org, create a GitHub release,
+# and publish server.json to the Official MCP Registry (github-oidc). Also supports
+# manual workflow_dispatch to run only the Official MCP Registry publish job.
 # Uses nuget.org Trusted Publishing (OIDC, no stored API key). Needs a nuget.org policy for
 # owner csa7mdm / repo DotNetDevMCP / workflow release.yml, and repo secret NUGET_USER (nuget.org profile name).
 
 on:
   push:
     tags: [ 'v*.*.*' ]
+  workflow_dispatch:
 
 permissions: read-all
 
 jobs:
   release:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -68,3 +72,38 @@ jobs:
         with:
           files: artifacts/*.nupkg
           generate_release_notes: true
+
+  publish-mcp-registry:
+    needs: release
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.release.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Wait for NuGet.org indexing
+        run: |
+          PKG_VERSION=$(jq -r '.version' src/DotNetDevMCP.Server/.mcp/server.json)
+          for i in $(seq 1 24); do
+            if curl -fsSL https://api.nuget.org/v3-flatcontainer/dotnetdevmcp/index.json | grep -q "\"${PKG_VERSION}\""; then
+              echo "DotNetDevMCP ${PKG_VERSION} is indexed on NuGet.org"
+              exit 0
+            fi
+            echo "Waiting for NuGet.org indexing (${i}/24)..."
+            sleep 15
+          done
+          echo "Timed out waiting for NuGet.org indexing of ${PKG_VERSION}" >&2
+          exit 1
+
+      - name: Publish to Official MCP Registry
+        run: |
+          curl -fsSL -o mcp-publisher.tar.gz \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.63/mcp-publisher_linux_amd64.tar.gz
+          echo "f941fe70294f400d98705b584c889d68172409eca22b392cc1e0a59eaf2ae043  mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
+          chmod +x mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish src/DotNetDevMCP.Server/.mcp/server.json
