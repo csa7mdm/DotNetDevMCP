@@ -5,6 +5,14 @@ All notable changes to DotNetDevMCP are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
+### Added
+- **`CheckDiagnostics` MCP tool (`SharpTool_CheckDiagnostics`):** Checks Roslyn compiler diagnostics (`Error`, `Warning`, `Info`, `All`) across the loaded solution or a filtered project without running a full disk build, with deterministic ordering and bounded output (`maxDiagnostics`, default 100).
+
+### Fixed
+- **Deterministic `FindReferences` top-20 ordering:** Sorted unique source locations by file path (`OrdinalIgnoreCase`) and span start before applying the 20-item display cap, eliminating non-deterministic results from Roslyn parallel discovery order.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added
